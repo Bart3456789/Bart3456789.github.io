@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact — Bartosz Jaworski</title>
+    <meta name="description" content="Get in touch with Bartosz Jaworski.">
+    <meta name="theme-color" content="#07080b">
+    <meta name="author" content="Bartosz Jaworski">
+    <meta name="copyright" content="© 2026 Bartosz Jaworski. All rights reserved.">
+    <meta name="tdm-reservation" content="1">
+    <meta name="robots" content="noai, noimageai">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fcee0a' d='M0 0h24l8 8v24H0z'/%3E%3Ctext x='15' y='21.5' font-family='Arial' font-weight='800' font-size='13' text-anchor='middle' fill='%2307080b'%3EBJ%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="assets/css/style.css?v=202611241140" rel="stylesheet">
+</head>
+<body data-page="contact">
+    <header data-nav></header>
+
+    <main>
+        <section class="section">
+            <div class="wrap">
+                <div class="page-head">
+                    <div>
+                        <span class="kicker reveal">Contact</span>
+                        <h1 class="page-title split"><span class="line"><span>Let's</span></span><span class="line"><span><em>talk.</em></span></span></h1>
+                    </div>
+                    <p class="lead reveal" style="--d:300ms">A project, an internship or simply a question? Leave a message and I will personally get back to you as soon as possible.</p>
+                </div>
+                <div class="contact">
+                    <div class="reveal">
+                        <ul class="c-list">
+                            <li class="c-item">
+                                <div><span>E-mail</span><a href="mailto:bartekjaworski416@gmail.com">bartekjaworski416<wbr>@gmail.com</a></div>
+                                <button type="button" class="btn btn-sm" data-copy-email>Copy</button>
+                            </li>
+                            <li class="c-item">
+                                <div><span>GitHub</span><a href="https://github.com/Bart3456789" target="_blank" rel="noopener">github.com/Bart3456789</a></div>
+                            </li>
+                            <li class="c-item">
+                                <div><span>Instagram</span><a href="https://www.instagram.com/bart_buzzz/" target="_blank" rel="noopener">@bart_buzzz</a></div>
+                            </li>
+                        </ul>
+                        <div class="avail">
+                            <span class="label" style="margin:0"><i class="status-dot"></i>Availability</span>
+                            <b>Open to internships &amp; freelance</b>
+                            <p>Based in the Netherlands. I usually reply within one or two days.</p>
+                        </div>
+                    </div>
+                    <form class="form reveal" style="--d:150ms" data-contact-form novalidate>
+                        <div class="field">
+                            <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required>
+                            <label for="name">Name</label>
+                            <span class="err">Please enter your name.</span>
+                        </div>
+                        <div class="field">
+                            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                            <label for="email">E-mail</label>
+                            <span class="err">Please enter a valid e-mail address.</span>
+                        </div>
+                        <div class="field full">
+                            <textarea id="message" name="message" rows="5" minlength="10" maxlength="2000" placeholder="Tell me about your project or question" required></textarea>
+                            <label for="message">Message</label>
+                            <span class="err">Write a message of at least 10 characters.</span>
+                        </div>
+                        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+                        <div class="form-foot">
+                            <button class="btn btn-solid" type="submit" data-submit-btn>Send message</button>
+                            <small data-form-hint></small>
+                        </div>
+                        <div class="status" data-form-status role="status" aria-live="polite"></div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer data-foot></footer>
+
+    <!-- app.js laadt Three.js + scene.js zelf, nadat de pagina en foto's binnen zijn -->
+    <script src="assets/js/app.js?v=202611302200"></script>
+</body>
+</html>

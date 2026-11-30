@@ -1,0 +1,52 @@
+{
+    "_uitleg": "Extra info voor de skills-pagina. 'name' moet hetzelfde zijn als in 'tools' van projects.json. Logo: 'devicon' = naam van het icoon op https://devicon.dev, of 'icon' = eigen pad/link. 'invert': true maakt een zwart logo wit. De volgorde hier is ook de volgorde van de filterknoppen. Staat een taal niet in deze lijst? Dan verschijnt hij toch, met een automatisch logo.",
+    "skills": [
+        {
+            "name": "HTML",
+            "devicon": "html5",
+            "text": "Structure and semantics of web pages."
+        },
+        {
+            "name": "CSS",
+            "devicon": "css3",
+            "text": "Styling, animations and responsive layouts."
+        },
+        {
+            "name": "JavaScript",
+            "devicon": "javascript",
+            "text": "Interaction, logic and dynamic content."
+        },
+        {
+            "name": "Bootstrap",
+            "devicon": "bootstrap",
+            "text": "Building clean, responsive interfaces quickly."
+        },
+        {
+            "name": "PHP",
+            "devicon": "php",
+            "text": "Server-side logic, forms and sessions."
+        },
+        {
+            "name": "Symfony",
+            "devicon": "symfony",
+            "invert": true,
+            "text": "PHP framework: Doctrine, Twig and CRUD apps."
+        },
+        {
+            "name": "MySQL",
+            "devicon": "mysql",
+            "text": "Storing, retrieving and linking data."
+        },
+        {
+            "name": "Unity",
+            "devicon": "unity",
+            "invert": true,
+            "text": "Building game prototypes and scenes."
+        },
+        {
+            "name": "C#",
+            "devicon": "csharp",
+            "text": "Scripts and gameplay logic in Unity."
+        }
+    ]
+}
