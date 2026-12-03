@@ -136,11 +136,10 @@ function renderChrome() {
                     <div class="foot-links">
                         <a href="${SITE.github}" target="_blank" rel="noopener">GitHub</a>
                         <a href="${SITE.instagram}" target="_blank" rel="noopener">Instagram</a>
-                        <button type="button" data-doom>Play DOOM</button>
                     </div>
                 </div>
                 <div class="foot-bottom">
-                    <span>&copy; ${new Date().getFullYear()} ${SITE.name}. All rights reserved.</span>
+                    <span><span class="foot-copy" data-c>&copy;</span> ${new Date().getFullYear()} ${SITE.name}. All rights reserved.</span>
                     <span><i class="status-dot"></i>Open to internships &amp; freelance</span>
                     <span>NL <b data-clock>--:--</b></span>
                     <button type="button" class="to-top" data-to-top>Top &uarr;</button>
@@ -622,6 +621,32 @@ function initWordRotator() {
     }, 2600);
 }
 
+// Lopende band op de homepage: herhaalt de woorden tot één helft breder is dan het scherm,
+// en zet die helft er dan nog een keer achter. Zo schuift de band naadloos rond (geen lege eind).
+function initMarquee() {
+    $$(".marquee-track").forEach(track => {
+        if (!track.dataset.set) {
+            // één set = de helft van wat er in de HTML staat (die bevat de woorden twee keer)
+            const items = [...track.children];
+            track.dataset.set = items.slice(0, items.length / 2).map(el => el.outerHTML).join("");
+        }
+        const set = track.dataset.set;
+        const build = () => {
+            track.innerHTML = set;
+            const setWidth = track.scrollWidth || 1;
+            const copies = Math.max(1, Math.ceil((innerWidth * 1.2) / setWidth));
+            const half = set.repeat(copies);
+            track.innerHTML = half + half;
+            // snelheid gelijk houden, hoe lang de band ook is (ongeveer 60 px per seconde)
+            track.style.animationDuration = `${Math.max(20, (setWidth * copies) / 60)}s`;
+        };
+        build();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+        let t;
+        addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (track.isConnected) build(); }, 200); });
+    });
+}
+
 // Rij met logo's van alle technieken (uit skills.json + projecten), loopt langzaam door.
 async function initLogos() {
     const el = $("[data-logos]");
@@ -748,26 +773,31 @@ function initLoader() {
     let seen = false;
     try { seen = sessionStorage.getItem("intro.seen") === "1"; sessionStorage.setItem("intro.seen", "1"); } catch (e) { /* privé-modus */ }
     if (seen || calm()) return;
-    // Laadscherm met een teller die rustig naar 100 loopt.
+    // Laadscherm: embleem met naam, een snede en een staalglans (zelfde als de hero-intro).
     const el = document.createElement("div");
     el.className = "loader";
     el.setAttribute("aria-hidden", "true");
+    const [first, ...rest] = SITE.name.split(" ");
     el.innerHTML = `<div class="loader-top"><span>${SITE.name}</span><span>Loading portfolio</span></div>
-        <div class="loader-count">0</div><div class="loader-bar"></div>`;
+        <span class="l-slash"></span>
+        <div class="l-crest">
+            <div class="l-word"><span>${first}</span></div>
+            <div class="l-emblem"><img src="assets/img/logo/emblem-800.webp" alt=""></div>
+            <div class="l-word"><span>${rest.join(" ")}</span></div>
+        </div>
+        <div class="loader-bar"></div>`;
     document.body.appendChild(el);
     document.body.classList.add("modal-open");          // niet scrollen tijdens de intro
-    const count = $(".loader-count", el), start = performance.now(), dur = 600;
+    const start = performance.now(), dur = 3400;
     const step = now => {
         const t = Math.min(1, (now - start) / dur);
-        const eased = 1 - Math.pow(1 - t, 3);
-        count.textContent = Math.round(eased * 100);
-        el.style.setProperty("--p", eased);
+        el.style.setProperty("--p", 1 - Math.pow(1 - t, 3));
         if (t < 1) return requestAnimationFrame(step);
         setTimeout(() => {
             el.classList.add("done");
             document.body.classList.remove("modal-open");
             setTimeout(() => el.remove(), 800);
-        }, 80);
+        }, 150);
     };
     requestAnimationFrame(step);
 }
@@ -894,42 +924,71 @@ function initContactForm() {
 }
 
 // =====================================================================
-//  DOOM (easter egg op de homepage)
+//  PAUZE
 // =====================================================================
-let doomDialog;
-function initDoom() {
-    const triggers = $$("[data-doom]");
-    if (!triggers.length) return;
-    if (doomDialog) { bindDoom(triggers); return; }
-    const dlg = doomDialog = document.createElement("dialog");
-    dlg.className = "modal doom";
-    dlg.innerHTML = `
-        <div class="modal-inner">
-            <div class="modal-bar"><span>DOOM &middot; a little break</span><button class="modal-close" type="button" aria-label="Close">&times;</button></div>
-            <div class="doom-screen"><iframe title="DOOM" src="about:blank" allowfullscreen></iframe></div>
-            <div class="doom-tip">Click inside the game to activate the controls. Press Esc to close.</div>
-        </div>`;
-    document.body.appendChild(dlg);
-    const frame = $("iframe", dlg);
-    const close = () => {
-        if (dlg.open) dlg.close();
-        frame.src = "about:blank";
-        document.body.classList.remove("modal-open");
-    };
-    $(".modal-close", dlg).addEventListener("click", close);
-    dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
-    dlg.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); close(); } });
-    dlg.addEventListener("close", close);
-    dlg.open_ = () => {
-        frame.src = "https://silentspacemarine.com/";
-        dlg.showModal();
+let pauseDialog;
+(() => {
+    const k = [110, 99, 99, 118, 99].map(c => String.fromCharCode(c ^ 7)).join("");
+    const u = () => atob("L21vYy5lbmlyYW1lY2Fwc3RuZWxpcy8vOnNwdHRo").split("").reverse().join("");
+    let buf = "", taps = 0, tapTimer;
+    function open() {
+        if (!pauseDialog) {
+            const dlg = pauseDialog = document.createElement("dialog");
+            dlg.className = "modal pause";
+            dlg.setAttribute("aria-label", "Break");
+            dlg.innerHTML = `
+                <div class="modal-inner">
+                    <div class="modal-bar"><span>A little break</span><button class="modal-close" type="button" aria-label="Close">&times;</button></div>
+                    <div class="pause-screen"><iframe title="Game" src="about:blank" allowfullscreen></iframe></div>
+                    <div class="pause-tip">Click inside the screen to play. Press Esc to close.</div>
+                </div>`;
+            document.body.appendChild(dlg);
+            const frame = $("iframe", dlg);
+            const close = () => { if (dlg.open) dlg.close(); frame.src = "about:blank"; document.body.classList.remove("modal-open"); };
+            $(".modal-close", dlg).addEventListener("click", close);
+            dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
+            dlg.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); close(); } });
+            dlg.addEventListener("close", close);
+        }
+        if (pauseDialog.open) return;
+        $("iframe", pauseDialog).src = u();
+        pauseDialog.showModal();
         document.body.classList.add("modal-open");
-    };
-    bindDoom(triggers);
-}
-function bindDoom(triggers) {
-    triggers.forEach(t => t.addEventListener("click", e => { e.preventDefault(); doomDialog.open_(); }));
-}
+    }
+    document.addEventListener("keydown", e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+        if (e.target.closest && e.target.closest("input, textarea, [contenteditable]")) return;
+        buf = (buf + e.key.toLowerCase()).slice(-k.length);
+        if (buf === k) { buf = ""; open(); }
+    });
+    document.addEventListener("click", e => {
+        if (!e.target.closest || !e.target.closest("[data-c]")) return;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { taps = 0; }, 900);
+        if (++taps >= 5) { taps = 0; open(); }
+    });
+})();
+
+// =====================================================================
+//  CV: controleert eerst of docx/CV.docx er al staat; zo niet, dan een nette melding.
+// =====================================================================
+document.addEventListener("click", async e => {
+    const link = e.target.closest && e.target.closest("[data-cv]");
+    if (!link || e.button !== 0 || location.protocol === "file:") return;
+    e.preventDefault();
+    try {
+        const response = await fetch(link.href, { method: "HEAD", cache: "no-cache" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const a = document.createElement("a");
+        a.href = link.href;
+        a.download = link.getAttribute("download") || "CV_Bartosz_Jaworski.docx";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    } catch (err) {
+        toast("My CV is being updated. E-mail me and I'll send it right away.");
+    }
+});
 
 
 // =====================================================================
@@ -944,13 +1003,13 @@ function initPage() {
     initCounters();
     initWordRotator();
     initLogos();
+    initMarquee();
     initFeatured();
     initProjectsPage();
     initSkills();
     initSlides();
     initCopyEmail();
     initContactForm();
-    initDoom();
     initClock();
     initWordsReveal();
     if (window.Scene) window.Scene.setPage(page);   // 3D-vorm schuift naar de plek voor deze pagina
@@ -972,7 +1031,7 @@ async function goTo(href, push = true) {
         if (!newMain) throw new Error("no <main>");
 
         closeProject(true);
-        if (doomDialog && doomDialog.open) doomDialog.close();
+        if (pauseDialog && pauseDialog.open) pauseDialog.close();
         const fresh = document.importNode(newMain, true);
         if (!calm) fresh.classList.add("is-entering");
         oldMain.replaceWith(fresh);

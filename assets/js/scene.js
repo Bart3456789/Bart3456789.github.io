@@ -89,8 +89,8 @@
         fragmentShader: `
             uniform float uTime; uniform float uGlow;
             varying vec3 vPos; varying vec3 vNormal; varying float vNoise;
-            const vec3 YELLOW = vec3(0.99, 0.93, 0.04);
-            const vec3 CYAN = vec3(0.0, 0.9, 1.0);
+            const vec3 YELLOW = vec3(1.0, 1.0, 1.0);
+            const vec3 CYAN = vec3(0.42, 0.42, 0.42);
             void main(){
                 vec3 N = normalize(vNormal);
                 vec3 V = normalize(-vPos);
@@ -100,7 +100,7 @@
                 vec3 L2 = normalize(vec3(0.8, -0.5, 0.4));
                 float spec = pow(max(dot(reflect(-L1, N), V), 0.0), 90.0) + 0.5 * pow(max(dot(reflect(-L2, N), V), 0.0), 30.0);
                 float diff = max(dot(N, L1), 0.0);
-                // donkere, glanzende kern met een rand die van cyaan (onder) naar geel (boven) loopt
+                // donkere, glanzende kern met een rand die van grijs (onder) naar wit (boven) loopt
                 vec3 rim = mix(CYAN, YELLOW, smoothstep(-0.2, 0.9, N.y + vNoise * 0.4 + sin(uTime * 0.3) * 0.15));
                 vec3 col = vec3(0.014, 0.017, 0.026) + diff * 0.05;
                 col += rim * fres * 1.15 * uGlow;
@@ -119,12 +119,12 @@
     // ---------- draadmodel-schil om de vorm (draait de andere kant op) ----------
     const wire = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.42, 1)),
-        new THREE.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.22, depthWrite: false })
+        new THREE.LineBasicMaterial({ color: 0x9a9a9a, transparent: true, opacity: 0.22, depthWrite: false })
     );
     scene.add(wire);
     const ring = new THREE.Mesh(
         new THREE.TorusGeometry(1.7, 0.004, 8, 160),
-        new THREE.MeshBasicMaterial({ color: 0xfcee0a, transparent: true, opacity: 0.55, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false })
     );
     scene.add(ring);
 
@@ -142,7 +142,7 @@
                 g.y += uTime * 0.6;                                 // raster glijdt naar je toe
                 float l = max(line(g.x, 0.025), line(g.y, 0.025));
                 float fade = smoothstep(26.0, 4.0, vDepth) * smoothstep(1.0, 4.0, vDepth);
-                vec3 c = mix(vec3(0.0, 0.9, 1.0), vec3(0.99, 0.93, 0.04), smoothstep(0.35, 0.75, vUv.y)) ;
+                vec3 c = mix(vec3(0.42, 0.42, 0.42), vec3(1.0, 1.0, 1.0), smoothstep(0.35, 0.75, vUv.y)) ;
                 gl_FragColor = vec4(c, l * fade * 0.35 * uFade);
             }`
     });
@@ -161,7 +161,7 @@
     // 2) een langzaam draaiende draadmodel-knoop in geel
     const knot = new THREE.Mesh(
         new THREE.TorusKnotGeometry(0.55, 0.16, 140, 10, 2, 3),
-        new THREE.MeshBasicMaterial({ color: 0xfcee0a, wireframe: true, transparent: true, opacity: 0.08, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.08, depthWrite: false })
     );
     scene.add(knot);
 
@@ -169,16 +169,16 @@
     const lineMat = (color, opacity) => new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
     const edges = (geo, color, opacity) => new THREE.LineSegments(new THREE.EdgesGeometry(geo), lineMat(color, opacity));
     // 3) cyaan draadmodel-octaëder (ruitvorm)
-    const octa = edges(new THREE.OctahedronGeometry(1, 0), 0x00e5ff, 0.32);
+    const octa = edges(new THREE.OctahedronGeometry(1, 0), 0x9a9a9a, 0.32);
     // 4) "datablok": een draadmodel-kubus met een klein geel blokje erin
     const cube = new THREE.Group();
-    cube.add(edges(new THREE.BoxGeometry(1, 1, 1), 0x00e5ff, 0.26));
-    const core = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), new THREE.MeshBasicMaterial({ color: 0xfcee0a, transparent: true, opacity: 0.55 }));
+    cube.add(edges(new THREE.BoxGeometry(1, 1, 1), 0x9a9a9a, 0.26));
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }));
     cube.add(core);
     // 5) grote, schuine baan-ring ver weg
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(1, 0.006, 6, 180), new THREE.MeshBasicMaterial({ color: 0xfcee0a, transparent: true, opacity: 0.22, depthWrite: false }));
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1, 0.006, 6, 180), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false }));
     // 6) cyaan draadmodel-dodecaëder
-    const dodeca = edges(new THREE.DodecahedronGeometry(1, 0), 0x00e5ff, 0.16);
+    const dodeca = edges(new THREE.DodecahedronGeometry(1, 0), 0x9a9a9a, 0.16);
     // 7) derde kleine hologram-vorm
     const mini2Uniforms = { uTime: { value: 0 }, uAmp: { value: 0.42 }, uGlow: { value: 0.55 } };
     const mini2Mat = blobMat.clone();
@@ -211,7 +211,7 @@
     }
     const dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x9fefff, size: 0.016, sizeAttenuation: true, transparent: true, opacity: 0.45, depthWrite: false }));
+    const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xcccccc, size: 0.016, sizeAttenuation: true, transparent: true, opacity: 0.45, depthWrite: false }));
     scene.add(dust);
 
     // ---------- plek per pagina ----------
