@@ -1,0 +1,295 @@
+// =====================================================================
+//  SITE SETTINGS — change your details here
+// =====================================================================
+const SITE = {
+    name: "Bartosz Jaworski",
+    role: "Web developer",
+    location: "The Netherlands",
+    email: "bartekjaworski416@gmail.com",
+    github: "https://github.com/Bart3456789",
+    instagram: "https://www.instagram.com/bart_buzzz/",
+    // Plak hier de link naar je LinkedIn-profiel, bv. "https://www.linkedin.com/in/jouw-naam/".
+    // Leeg = LinkedIn wordt niet getoond.
+    linkedin: "",
+    // Je CV: zet het bestand in de map docx/ met deze naam.
+    cv: "docx/CV.docx",
+    projectsFile: "data/projects.json",
+    skillsFile: "data/skills.json",
+    // Contactformulier: plak hier je Formspree-link (https://formspree.io/f/xxxxxxxx).
+    // Leeg laten = het formulier opent gewoon je mailprogramma.
+    formEndpoint: ""
+};
+
+const PAGES = [
+    ["index.html", "Home"],
+    ["projects.html", "Projects"],
+    ["skills.html", "Skills"],
+    ["contact.html", "Contact"]
+];
+
+// Volgorde voor sorteren: zwaarste projecten eerst.
+const LEVELS = ["extreme", "hard", "medium", "easy"];
+
+// Skill-logo's: eerst uit assets/img/skills/, anders van devicon.dev (online).
+const DEVICON = "https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/";
+const DEVICON_ALIASES = { "c#": "csharp", "c++": "cplusplus", "html": "html5", "css": "css3", "node.js": "nodejs", "node": "nodejs", "vue": "vuejs", "next.js": "nextjs", "three.js": "threejs", "golang": "go" };
+
+const ICONS = {
+    mailFill: '<path fill="currentColor" stroke="none" d="M4 4h16a2 2 0 0 1 2 2v.4l-10 6.2L2 6.4V6a2 2 0 0 1 2-2Zm-2 4.75 9.47 5.87a1 1 0 0 0 1.06 0L22 8.75V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.75Z"/>',
+    githubFill: '<path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.58v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3"/>',
+    linkedinFill: '<path fill="currentColor" stroke="none" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/>',
+    instagramFill: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor" stroke="none"/>',
+    download: '<path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14"/>',
+    arrowUpRight: '<path d="M7 17 17 7M9 7h8v8"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    github: '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+    linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+};
+const icon = (name, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+// =====================================================================
+//  HELPERS
+// =====================================================================
+const $ = (s, el = document) => el.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const page = document.body.dataset.page;
+const cache = {};
+async function load(url) {
+    if (!cache[url]) cache[url] = fetch(url, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); });
+    return cache[url];
+}
+const getProjects = async () => (await load(SITE.projectsFile)).projects || [];
+const getSkills = async () => (await load(SITE.skillsFile)).skills || [];
+const byLevel = (a, b) => LEVELS.indexOf(a.difficulty) - LEVELS.indexOf(b.difficulty);
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
+
+// Alle talen: eerst in de volgorde van skills.json, daarna nieuwe uit projects.json.
+function allTools(projects, skills) {
+    const names = skills.map(s => s.name);
+    projects.forEach(p => (p.tools || []).forEach(t => { if (!names.includes(t)) names.push(t); }));
+    return names;
+}
+function skillIcon(skill) {
+    const key = skill.name.toLowerCase();
+    const slug = skill.devicon || DEVICON_ALIASES[key] || key.replace(/[^a-z0-9]/g, "");
+    const src = skill.icon || `assets/img/skills/${slug}.svg`;
+    const online = `${DEVICON}${slug}/${slug}-original.svg`;
+    const initials = esc(skill.name.replace(/[^A-Za-z0-9#+]/g, "").slice(0, 2).toUpperCase());
+    return `<img src="${esc(src)}" alt="" width="26" height="26" class="${skill.invert ? "invert" : ""}" loading="lazy"
+        onerror="if(!this.dataset.t){this.dataset.t=1;this.src='${online}'}else{this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${initials}'}))}">`;
+}
+
+// =====================================================================
+//  SHARED: NAVIGATION + FOOTER
+// =====================================================================
+function renderChrome() {
+    // the big emblem behind every page
+    document.body.insertAdjacentHTML("afterbegin", `<div class="watermark" aria-hidden="true"><img src="assets/img/logo/emblem-800.webp" alt=""></div>`);
+    // CV buttons: <a data-cv> anywhere on a page
+    document.querySelectorAll("[data-cv]").forEach(a => { a.href = SITE.cv; a.setAttribute("download", "CV_Bartosz_Jaworski.docx"); a.insertAdjacentHTML("afterbegin", icon("download", 17)); });
+    const nav = $("[data-nav]");
+    if (nav) nav.innerHTML = `
+    <nav class="nav" aria-label="Main"><div class="wrap">
+        <a class="brand" href="index.html" aria-label="${esc(SITE.name)}, home">
+            <img src="assets/img/logo/emblem-160.webp" alt="" width="38" height="38" data-place>
+            <span data-b>${esc(SITE.name).replace(/(\S+)$/, "<em>$1</em>")}<small>${esc(SITE.role).replace(/^(\S+)/, "<em>$1</em>")}</small></span>
+        </a>
+        <ul class="links" data-b>${PAGES.map(([href, name]) => `<li><a href="${href}"${href.replace(".html", "") === page || (page === "project" && href === "projects.html") ? ' aria-current="page"' : ""}>${name}</a></li>`).join("")}</ul>
+        <a class="btn btn-sm btn-solid" href="contact.html" data-b>Let's talk</a>
+    </div></nav>`;
+
+    const foot = $("[data-foot]");
+    if (foot) foot.innerHTML = `
+    <div class="foot"><div class="wrap">
+        <span data-b>© ${new Date().getFullYear()} ${esc(SITE.name)}</span>
+        <nav aria-label="Social" data-b>
+            <a href="mailto:${esc(SITE.email)}">E-mail</a>
+            <a href="${esc(SITE.linkedin || "https://www.linkedin.com/")}" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="${esc(SITE.github)}" target="_blank" rel="noopener">GitHub</a>
+            <a href="${esc(SITE.instagram)}" target="_blank" rel="noopener">Instagram</a>
+        </nav>
+    </div></div>`;
+}
+
+// Projectkaart (home + projectenpagina).
+const card = p => `
+    <a class="card" href="project.html#${esc(p.id)}" data-b data-tools="${esc((p.tools || []).join("|"))}">
+        <div class="thumb" data-place><img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" width="1400" height="720"></div>
+        <div class="card-body">
+            <span class="card-tools">${esc((p.tools || []).join(" · "))}</span>
+            <h3>${esc(p.title)}</h3>
+            <p>${esc(p.tagline || "")}</p>
+            <div class="card-foot"><span class="badge" data-level="${esc(p.difficulty)}">${esc(cap(p.difficulty))}</span><span class="go">View case →</span></div>
+        </div>
+    </a>`;
+
+// =====================================================================
+//  PAGES
+// =====================================================================
+async function renderHome() {
+    const [projects, skills] = await Promise.all([getProjects(), getSkills()]);
+    const featured = projects.filter(p => p.featured).slice(0, 3);
+    const n = $("[data-stat-projects]"); if (n) n.textContent = projects.length;
+    const t = $("[data-stat-tech]"); if (t) t.textContent = allTools(projects, skills).length;
+    const f = $("[data-featured]"); if (f) f.innerHTML = (featured.length ? featured : projects.slice(0, 3)).map(card).join("");
+    const a = $("[data-all-count]"); if (a) a.textContent = projects.length;
+}
+
+async function renderProjects() {
+    const [projects, skills] = await Promise.all([getProjects(), getSkills()]);
+    const list = [...projects].sort(byLevel);
+    const tools = allTools(projects, skills).filter(t => projects.some(p => (p.tools || []).includes(t)));
+    const grid = $("[data-projects]"), bar = $("[data-filters]");
+    grid.innerHTML = list.map(card).join("");
+    bar.innerHTML = [["All", projects.length], ...tools.map(t => [t, projects.filter(p => p.tools.includes(t)).length])]
+        .map(([name, c], i) => `<button type="button" aria-pressed="${i === 0}" data-tool="${i ? esc(name) : ""}">${esc(name)} <small>${c}</small></button>`).join("");
+    const apply = tool => {
+        bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === tool));
+        grid.querySelectorAll(".card").forEach(c => c.hidden = !!tool && !c.dataset.tools.split("|").includes(tool));
+        const shown = grid.querySelectorAll(".card:not([hidden])").length;
+        $("[data-count]").textContent = `${shown} ${shown === 1 ? "project" : "projects"}${tool ? " with " + tool : ""}`;
+    };
+    bar.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { apply(b.dataset.tool); try { sessionStorage.setItem("filter", b.dataset.tool); } catch (x) {} } });
+    let start = ""; try { start = sessionStorage.getItem("filter") || ""; } catch (x) {}
+    apply(tools.includes(start) ? start : "");
+}
+
+async function renderProject() {
+    const projects = [...await getProjects()];
+    const box = $("[data-case]");
+    const draw = () => {
+        const id = decodeURIComponent(location.hash.slice(1)) || projects[0]?.id;
+        const i = Math.max(0, projects.findIndex(p => p.id === id));
+        const p = projects[i];
+        if (!p) { box.innerHTML = `<div class="wrap"><p class="empty">Project not found. <a href="projects.html">Back to all projects</a></p></div>`; return; }
+        document.title = `${p.title} - ${SITE.name}`;
+        const prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
+        const code = p.links?.code, live = p.links?.live;
+        box.innerHTML = `
+        <div class="wrap">
+            <section class="case-head">
+                <a class="back" href="projects.html" data-b>← All projects</a>
+                <h1 class="h1" data-b>${esc(p.title)}</h1>
+                <p class="lead" data-b>${esc(p.tagline || "")}</p>
+                <div class="case-meta" data-b>
+                    <span class="badge" data-level="${esc(p.difficulty)}">${esc(cap(p.difficulty))}</span>
+                    <span class="chips">${(p.tools || []).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</span>
+                </div>
+            </section>
+            <figure class="case-img" data-place style="margin:0"><img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" width="1400" height="720"></figure>
+            <section class="case-body">
+                <div>
+                    <h2 data-b>About the project</h2>
+                    ${(p.description || []).map(d => `<p data-b>${esc(d)}</p>`).join("")}
+                    ${p.features?.length ? `<ul class="features" data-b>${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+                </div>
+                <aside class="aside">
+                    ${p.challenge ? `<div class="box" data-b><span>The challenge</span><p>${esc(p.challenge)}</p></div>` : ""}
+                    ${p.learned ? `<div class="box" data-b><span>What I learned</span><p>${esc(p.learned)}</p></div>` : ""}
+                    <div class="box" data-b><span>Links</span>
+                        <div class="case-links">
+                            ${live ? `<a class="btn btn-sm btn-solid" href="${esc(live)}" target="_blank" rel="noopener">Live demo ${icon("external", 14)}</a>` : ""}
+                            ${code && code !== "school" ? `<a class="btn btn-sm" href="${esc(code)}" target="_blank" rel="noopener">${icon("github", 14)} Code</a>` : ""}
+                        </div>
+                        ${code === "school" ? `<p class="locked">${icon("lock", 16)} The code belongs to my school and is private.</p>` : ""}
+                        ${!live && !code ? `<p class="locked">No public links yet.</p>` : ""}
+                    </div>
+                </aside>
+            </section>
+            ${p.gallery?.length ? `<section class="gallery">${p.gallery.map(g => `<img src="${esc(g)}" alt="" loading="lazy" data-place>`).join("")}</section>` : ""}
+            <nav class="pager" aria-label="More projects">
+                <a href="#${esc(prev.id)}" data-b><span>← Previous</span><b>${esc(prev.title)}</b></a>
+                <a href="#${esc(next.id)}" data-b><span>Next →</span><b>${esc(next.title)}</b></a>
+            </nav>
+        </div>`;
+    };
+    draw();
+    addEventListener("hashchange", () => {
+        document.body.classList.add("leaving");
+        setTimeout(() => {
+            draw(); scrollTo({ top: 0, behavior: "instant" }); document.body.classList.remove("leaving");
+            window.Crew && Crew.rebuild(box);
+        }, 220);
+    });
+}
+
+async function renderSkills() {
+    const [projects, skills] = await Promise.all([getProjects(), getSkills()]);
+    const list = allTools(projects, skills).map(name => skills.find(s => s.name === name) || { name, text: "" });
+    $("[data-skills]").innerHTML = list.map(s => {
+        const used = projects.filter(p => (p.tools || []).includes(s.name));
+        return `<article class="skill" data-b>
+            <div class="skill-top"><span class="skill-icon">${skillIcon(s)}</span><div><h3>${esc(s.name)}</h3><small>${used.length} ${used.length === 1 ? "project" : "projects"}</small></div></div>
+            <p>${esc(s.text || "")}</p>
+            ${used.length ? `<div class="chips">${used.map(p => `<a class="chip" href="project.html#${esc(p.id)}">${esc(p.title)}</a>`).join("")}</div>` : ""}
+        </article>`;
+    }).join("");
+    $("[data-skill-count]").textContent = list.length;
+}
+
+function renderContact() {
+    const rows = [
+        ["mailFill", "E-mail", `mailto:${SITE.email}`, SITE.email, true],
+        ["linkedinFill", "LinkedIn", SITE.linkedin || "https://www.linkedin.com/", SITE.linkedin ? SITE.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "Bartosz Jaworski"],
+        ["githubFill", "GitHub", SITE.github, SITE.github.replace(/^https?:\/\//, "")],
+        ["instagramFill", "Instagram", SITE.instagram, "@" + SITE.instagram.replace(/\/$/, "").split("/").pop()]
+    ];
+    $("[data-contact-list]").innerHTML = rows.map(([ic, name, href, text, copy]) => `
+        <li class="c-item" data-b>
+            <span class="c-icon">${icon(ic, 22)}</span>
+            <div><span>${name}</span><a href="${esc(href)}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${esc(text)}</a></div>
+            ${copy ? `<button type="button" class="btn btn-sm" data-copy>Copy</button>` : `<span class="ext">${icon("arrowUpRight", 18)}</span>`}
+        </li>`).join("");
+
+    const copyBtn = $("[data-copy]");
+    copyBtn?.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(SITE.email); copyBtn.textContent = "Copied ✓"; }
+        catch (e) { copyBtn.textContent = "Select it above"; }
+        setTimeout(() => copyBtn.textContent = "Copy", 1800);
+    });
+
+    const form = $("[data-contact-form]"), status = $("[data-form-status]"), button = $("[data-submit]");
+    const show = (kind, msg) => { status.dataset.kind = kind; status.innerHTML = msg; };
+    const mailLink = `<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`;
+    $("[data-form-hint]").textContent = SITE.formEndpoint ? "I usually reply within one or two days." : "This opens your mail app with the message filled in.";
+    form.addEventListener("submit", async e => {
+        e.preventDefault();
+        form.classList.add("validated");
+        if (!form.checkValidity()) { show("bad", "Please check the highlighted fields."); return; }
+        if (form._gotcha.value) return;
+        const name = form.name.value.trim(), email = form.email.value.trim(), message = form.message.value.trim();
+        if (!SITE.formEndpoint) {
+            location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Portfolio contact from " + name)}&body=${encodeURIComponent(`${message}\n\n--\n${name}\n${email}`)}`;
+            show("info", `Your mail app is opening. Nothing happening? Mail me directly at ${mailLink}.`);
+            return;
+        }
+        const label = button.textContent; button.disabled = true; button.textContent = "Sending...";
+        try {
+            const r = await fetch(SITE.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ name, email, message, _replyto: email }) });
+            if (!r.ok) throw new Error(r.status);
+            form.reset(); form.classList.remove("validated"); show("ok", "Message sent. I will get back to you soon.");
+        } catch (x) { show("bad", `Sending failed. Please try again later or mail me directly at ${mailLink}.`); }
+        finally { button.disabled = false; button.textContent = label; }
+    });
+}
+
+// =====================================================================
+//  START
+// =====================================================================
+(async () => {
+    renderChrome();
+    try {
+        if (page === "index") await renderHome();
+        else if (page === "projects") await renderProjects();
+        else if (page === "project") await renderProject();
+        else if (page === "skills") await renderSkills();
+        else if (page === "contact") renderContact();
+    } catch (e) {
+        console.error(e);
+        const m = $("main"); if (m) m.insertAdjacentHTML("beforeend", `<div class="wrap"><p class="empty">The content could not be loaded. Open the site through a web server (for example GitHub Pages), not as a file.</p></div>`);
+    }
+    window.Crew && Crew.go();
+})();

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bartosz Jaworski - Web developer</title>
+    <meta name="claude:search" content="Personal portfolio website of a web developer in training, dark with a red accent and a red katana emblem logo. Three Figma-style cursors build each page: they draw selection boxes, place images with pink centre guides and type the text. Pages: home, projects with filters, project case studies, skills and contact.">
+    <meta name="description" content="Bartosz Jaworski is a web developer in training from the Netherlands, building websites, web applications and games.">
+    <meta name="theme-color" content="#0b0a0a">
+    <meta name="author" content="Bartosz Jaworski">
+    <meta name="copyright" content="© 2026 Bartosz Jaworski. All rights reserved.">
+    <meta name="tdm-reservation" content="1">
+    <meta name="robots" content="noai, noimageai">
+    <link rel="icon" href="favicon.ico?v=8" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/logo/favicon-32.png?v=8">
+    <link rel="icon" type="image/png" sizes="48x48" href="assets/img/logo/favicon-48.png?v=8">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/img/logo/favicon-192.png?v=8">
+    <link rel="apple-touch-icon" href="assets/img/logo/apple-touch-icon.png?v=8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="assets/css/style.css?v=20261219" rel="stylesheet">
+    <!-- the cursors build each page once per visit -->
+    <script>try{if(!sessionStorage.getItem("built:"+(location.pathname.split("/").pop()||"index.html"))&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("building")}catch(e){document.documentElement.classList.add("building")}</script>
+</head>
+<body data-page="index">
+    <header data-nav></header>
+
+    <main>
+        <section class="hero">
+            <div class="wrap">
+                <div>
+                    <div class="hero-status" data-b><i class="status-dot"></i>Open to internships &amp; freelance</div>
+                    <h1 class="h1" data-b>Bartosz<br><em>Jaworski</em></h1>
+                    <p class="lead" data-b>Web developer in training from the Netherlands. I design and build websites, web applications and games, with care for every detail.</p>
+                    <div class="hero-cta" data-b>
+                        <a class="btn btn-solid" href="projects.html">View my work <span class="arrow">→</span></a>
+                        <a class="btn" data-cv>Download CV</a>
+                        <a class="btn" href="contact.html">Get in touch</a>
+                    </div>
+                    <div class="hero-meta" data-b>
+                        <div><span>Based in</span><b>The Netherlands</b></div>
+                        <div><span>Focus</span><b>Web, Unity &amp; 3D</b></div>
+                        <div><span>Languages</span><b>Dutch, English, Polish</b></div>
+                    </div>
+                </div>
+                <figure class="photo" data-place style="margin:0">
+                    <img src="assets/img/me/1.webp" alt="Photo of Bartosz Jaworski" width="900" height="1350" fetchpriority="high">
+                    <figcaption><b>Bartosz Jaworski</b><span>Web developer</span></figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="section" id="about">
+            <div class="wrap">
+                <div class="about">
+                    <div>
+                        <span class="kicker" data-b>About</span>
+                        <p class="statement" data-b>I believe a good website feels <em>effortless.</em> Behind that calm sits a lot of care: clean code, a clear structure and the small details people only notice when they are missing.</p>
+                    </div>
+                    <dl class="dl" data-b>
+                        <div><dt>Name</dt><dd>Bartosz Jaworski</dd></div>
+                        <div><dt>Languages</dt><dd>Dutch, English &amp; Polish</dd></div>
+                        <div><dt>Focus</dt><dd>Web, Unity &amp; 3D</dd></div>
+                        <div><dt>Outside work</dt><dd>Gaming &amp; the gym</dd></div>
+                    </dl>
+                </div>
+                <div class="stats">
+                    <div data-b><b data-stat-projects>6</b><span>Projects built</span></div>
+                    <div data-b><b data-stat-tech>9</b><span>Technologies</span></div>
+                    <div data-b><b>3</b><span>Languages spoken</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="wrap">
+                <div class="section-head">
+                    <div><span class="kicker" data-b>Selected work</span><h2 class="h2" data-b>Recent projects</h2></div>
+                    <p class="lead" data-b>A short selection. Open a project for the full case study.</p>
+                </div>
+                <div class="cards" data-featured></div>
+                <div class="more-row" data-b><span><span data-all-count>6</span> projects in total</span><a class="btn" href="projects.html">All projects <span class="arrow">→</span></a></div>
+            </div>
+        </section>
+
+        <section class="section explore">
+            <div class="wrap">
+                <div class="section-head"><div><span class="kicker" data-b>Explore</span><h2 class="h2" data-b>Find out more</h2></div></div>
+                <div class="tiles">
+                    <a class="tile" href="projects.html" data-b><span>01</span><h3>Projects</h3><p>Every project with what it is, how I built it and what I learned.</p><b>See projects →</b></a>
+                    <a class="tile" href="skills.html" data-b><span>02</span><h3>Skills</h3><p>The languages and tools I work with, and where I used them.</p><b>See skills →</b></a>
+                    <a class="tile" href="contact.html" data-b><span>03</span><h3>Contact</h3><p>A project, an internship or a question? Send me a message.</p><b>Get in touch →</b></a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer data-foot></footer>
+
+    <script src="assets/js/build.js?v=20261219"></script>
+    <script src="assets/js/app.js?v=20261219"></script>
+</body>
+</html>
