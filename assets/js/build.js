@@ -10,7 +10,7 @@
 const KEY = "built:" + (location.pathname.split("/").pop() || "index.html");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const root = document.documentElement;
-const crew = [["Layout", "#0d99ff"], ["Type", "#9747ff"], ["Style", "#14ae5c"]];
+const crew = [["Layout", "#b3121f"], ["Type", "#ff3d2e"], ["Style", "#ff7b6b"]];
 const GUIDE = "#ff2bd6";
 
 let cv, ctx, W, H, dock, label, els = [], total = 0, done = 0, running = false, queue = [];

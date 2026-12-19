@@ -168,41 +168,50 @@ async function renderProject() {
         document.title = `${p.title} - ${SITE.name}`;
         const prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
         const code = p.links?.code, live = p.links?.live;
+        const pad = n => String(n).padStart(2, "0");
+        const source = code === "school" ? "Private, school project" : code ? "Public on GitHub" : "Not public yet";
+        const sections = [["Overview", (p.description || []).map(d => `<p data-b>${esc(d)}</p>`).join("")]];
+        if (p.features?.length) sections.push(["What it does", `<ol class="feat">${p.features.map((f, n) => `<li data-b><i>${pad(n + 1)}</i><span>${esc(f)}</span></li>`).join("")}</ol>`]);
+        if (p.gallery?.length) sections.push(["Screens", `<div class="gallery">${p.gallery.map(g => `<figure class="frame" data-place><img src="${esc(g)}" alt="" loading="lazy"></figure>`).join("")}</div>`]);
+        const side = (label, text) => text ? `<div class="note" data-b><span>${label}</span><p>${esc(text)}</p></div>` : "";
+        const peek = (q, dir) => `<a class="peek ${dir}" href="#${esc(q.id)}" data-b><small>${dir === "prev" ? "Previous" : "Next"}</small><b>${dir === "prev" ? "← " : ""}${esc(q.title)}${dir === "next" ? " →" : ""}</b></a>`;
         box.innerHTML = `
-        <div class="wrap">
+        <div class="wrap case">
             <section class="case-head">
                 <a class="back" href="projects.html" data-b>← All projects</a>
+                <span class="kicker" data-b>Case study ${pad(i + 1)} / ${pad(projects.length)}</span>
                 <h1 class="h1" data-b>${esc(p.title)}</h1>
-                <p class="lead" data-b>${esc(p.tagline || "")}</p>
-                <div class="case-meta" data-b>
-                    <span class="badge" data-level="${esc(p.difficulty)}">${esc(cap(p.difficulty))}</span>
-                    <span class="chips">${(p.tools || []).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</span>
-                </div>
+                ${p.tagline ? `<p class="lead" data-b>${esc(p.tagline)}</p>` : ""}
+                <dl class="specs">
+                    <div data-b><dt>Difficulty</dt><dd><span class="badge" data-level="${esc(p.difficulty)}">${esc(cap(p.difficulty))}</span></dd></div>
+                    <div data-b><dt>Built with</dt><dd>${esc((p.tools || []).join(" / "))}</dd></div>
+                    <div data-b><dt>Source code</dt><dd>${source}</dd></div>
+                    <div data-b><dt>Live demo</dt><dd>${live ? `<a href="${esc(live)}" target="_blank" rel="noopener">Open ${icon("external", 13)}</a>` : "Not online"}</dd></div>
+                </dl>
             </section>
-            <figure class="case-img" data-place style="margin:0"><img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" width="1400" height="720"></figure>
+            <figure class="shot" data-place>
+                <div class="shot-in"><img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" width="1400" height="720"></div>
+            </figure>
             <section class="case-body">
-                <div>
-                    <h2 data-b>About the project</h2>
-                    ${(p.description || []).map(d => `<p data-b>${esc(d)}</p>`).join("")}
-                    ${p.features?.length ? `<ul class="features" data-b>${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+                <div class="case-main">
+                    ${sections.map(([title, html], n) => `
+                    <div class="sec">
+                        <h2 data-b><i>${pad(n + 1)}</i>${title}</h2>
+                        ${html}
+                    </div>`).join("")}
                 </div>
-                <aside class="aside">
-                    ${p.challenge ? `<div class="box" data-b><span>The challenge</span><p>${esc(p.challenge)}</p></div>` : ""}
-                    ${p.learned ? `<div class="box" data-b><span>What I learned</span><p>${esc(p.learned)}</p></div>` : ""}
-                    <div class="box" data-b><span>Links</span>
-                        <div class="case-links">
-                            ${live ? `<a class="btn btn-sm btn-solid" href="${esc(live)}" target="_blank" rel="noopener">Live demo ${icon("external", 14)}</a>` : ""}
-                            ${code && code !== "school" ? `<a class="btn btn-sm" href="${esc(code)}" target="_blank" rel="noopener">${icon("github", 14)} Code</a>` : ""}
-                        </div>
-                        ${code === "school" ? `<p class="locked">${icon("lock", 16)} The code belongs to my school and is private.</p>` : ""}
+                <aside class="case-side">
+                    ${side("The challenge", p.challenge)}
+                    ${side("What I learned", p.learned)}
+                    <div class="case-links" data-b>
+                        ${live ? `<a class="btn btn-sm btn-solid" href="${esc(live)}" target="_blank" rel="noopener">Live demo ${icon("external", 14)}</a>` : ""}
+                        ${code && code !== "school" ? `<a class="btn btn-sm" href="${esc(code)}" target="_blank" rel="noopener">${icon("github", 14)} View code</a>` : ""}
+                        ${code === "school" ? `<p class="locked">${icon("lock", 15)} The code belongs to my school and is private.</p>` : ""}
                         ${!live && !code ? `<p class="locked">No public links yet.</p>` : ""}
                     </div>
                 </aside>
             </section>
-            ${p.gallery?.length ? `<section class="gallery">${p.gallery.map(g => `<img src="${esc(g)}" alt="" loading="lazy" data-place>`).join("")}</section>` : ""}
-            <nav class="pager" aria-label="More projects">
-                <a href="#${esc(prev.id)}" data-b><span>← Previous</span><b>${esc(prev.title)}</b></a>
-                <a href="#${esc(next.id)}" data-b><span>Next →</span><b>${esc(next.title)}</b></a>
+            <nav class="pager" aria-label="More projects">${peek(prev, "prev")}${peek(next, "next")}
             </nav>
         </div>`;
     };
