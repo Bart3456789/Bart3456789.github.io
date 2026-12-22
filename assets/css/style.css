@@ -84,7 +84,7 @@ a.chip:hover{border-color:var(--red);color:var(--ink)}
 @keyframes pulse-red{50%{box-shadow:0 0 0 7px rgba(255,61,46,0)}}
 
 /* ---------- navigation ---------- */
-.nav{position:sticky;top:0;z-index:30;background:rgba(11,10,10,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{position:sticky;top:0;z-index:30;background:rgba(11,10,10,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
 .brand img{width:30px;height:30px}

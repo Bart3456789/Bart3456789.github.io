@@ -5,7 +5,6 @@ const SITE = {
     name: "Bartosz Jaworski",
     role: "Web developer",
     location: "The Netherlands",
-    email: "bartekjaworski416@gmail.com",
     github: "https://github.com/Bart3456789",
     instagram: "https://www.instagram.com/bart_buzzz/",
     linkedin: "https://www.linkedin.com/in/bartosz-jaworski-2762a3417/",
@@ -13,9 +12,9 @@ const SITE = {
     projectsFile: "data/projects.json",
     skillsFile: "data/skills.json",
     // Contactformulier: berichten komen via FormSubmit (gratis, geen account) in je mailbox.
-    // Eenmalig: verstuur zelf een testbericht op de live site en klik op de link in de mail.
-    // Die mail geeft ook een geheime code; die mag hier in plaats van je e-mailadres.
-    formEndpoint: "https://formsubmit.co/ajax/bartekjaworski416@gmail.com"
+    // De code hieronder is van FormSubmit en staat voor je e-mailadres.
+    // Ander e-mailadres? Zet dat adres hier neer, verstuur een testbericht en klik op de link in de mail.
+    formEndpoint: "https://formsubmit.co/ajax/0bd1e6f9aadb8804d287700c8c0197b5"
 };
 
 const PAGES = [
@@ -104,7 +103,7 @@ function renderChrome() {
     <div class="foot"><div class="wrap">
         <span data-b>© ${new Date().getFullYear()} ${esc(SITE.name)}</span>
         <nav aria-label="Social" data-b>
-            <a href="mailto:${esc(SITE.email)}">E-mail</a>
+            <a href="contact.html">Contact</a>
             <a href="${esc(SITE.linkedin || "https://www.linkedin.com/")}" target="_blank" rel="noopener">LinkedIn</a>
             <a href="${esc(SITE.github)}" target="_blank" rel="noopener">GitHub</a>
             <a href="${esc(SITE.instagram)}" target="_blank" rel="noopener">Instagram</a>
@@ -239,32 +238,21 @@ async function renderSkills() {
 
 function renderContact() {
     const rows = [
-        ["mailFill", "E-mail", `mailto:${SITE.email}`, SITE.email, true],
         ["linkedinFill", "LinkedIn", SITE.linkedin || "https://www.linkedin.com/", SITE.name],
         ["githubFill", "GitHub", SITE.github, SITE.github.replace(/^https?:\/\//, "")],
         ["instagramFill", "Instagram", SITE.instagram, "@" + SITE.instagram.replace(/\/$/, "").split("/").pop()]
     ];
-    $("[data-contact-list]").innerHTML = rows.map(([ic, name, href, text, copy]) => `
+    $("[data-contact-list]").innerHTML = rows.map(([ic, name, href, text]) => `
         <li class="c-item" data-b>
             <span class="c-icon">${icon(ic, 22)}</span>
             <div><span>${name}</span><a href="${esc(href)}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${esc(text)}</a></div>
-            ${copy ? `<button type="button" class="btn btn-sm" data-copy>Copy</button>` : `<span class="ext">${icon("arrowUpRight", 18)}</span>`}
+            <span class="ext">${icon("arrowUpRight", 18)}</span>
         </li>`).join("");
-
-    const copyBtn = $("[data-copy]");
-    copyBtn?.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(SITE.email); copyBtn.textContent = "Copied ✓"; }
-        catch (e) { copyBtn.textContent = "Select it above"; }
-        setTimeout(() => copyBtn.textContent = "Copy", 1800);
-    });
 
     const form = $("[data-contact-form]"), status = $("[data-form-status]"), button = $("[data-submit]");
     const counter = $("[data-counter]"), sent = $("[data-form-sent]");
     const show = (kind, msg) => { status.dataset.kind = kind; status.innerHTML = msg; };
     const values = () => ({ name: form.name.value.trim(), email: form.email.value.trim(), message: form.message.value.trim() });
-    // Only used as a backup when sending fails: a link to the mail app with the message filled in.
-    const mailHref = v => `mailto:${SITE.email}?subject=${encodeURIComponent("Portfolio contact from " + v.name)}&body=${encodeURIComponent(`${v.message}\n\n--\n${v.name}\n${v.email}`)}`;
-
     const count = () => { counter.textContent = `${form.message.value.length} / ${form.message.maxLength}`; };
     // Spaces only is not a message.
     const check = () => {
@@ -300,7 +288,7 @@ function renderContact() {
             form.hidden = true; sent.hidden = false; sent.focus();
         } catch (x) {
             console.error("Contact form:", x);
-            show("bad", `Sending did not work. Your message is still here: try again, or <a href="${esc(mailHref(v))}">send it from your mail app</a>.`);
+            show("bad", `Sending did not work. Your message is still here: try again, or <a href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">message me on LinkedIn</a>.`);
         } finally { clearTimeout(timer); button.disabled = false; button.textContent = label; }
     });
     $("[data-send-another]").addEventListener("click", () => { sent.hidden = true; form.hidden = false; form.name.focus(); });
