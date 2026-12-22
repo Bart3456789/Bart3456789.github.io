@@ -8,16 +8,14 @@ const SITE = {
     email: "bartekjaworski416@gmail.com",
     github: "https://github.com/Bart3456789",
     instagram: "https://www.instagram.com/bart_buzzz/",
-    // Plak hier de link naar je LinkedIn-profiel, bv. "https://www.linkedin.com/in/jouw-naam/".
-    // Leeg = LinkedIn wordt niet getoond.
-    linkedin: "",
-    // Je CV: zet het bestand in de map docx/ met deze naam.
-    cv: "docx/CV.docx",
+    linkedin: "https://www.linkedin.com/in/bartosz-jaworski-2762a3417/",
+    cv: "docx/Bartosz_CV.pdf",
     projectsFile: "data/projects.json",
     skillsFile: "data/skills.json",
-    // Contactformulier: plak hier je Formspree-link (https://formspree.io/f/xxxxxxxx).
-    // Leeg laten = het formulier opent gewoon je mailprogramma.
-    formEndpoint: ""
+    // Contactformulier: berichten komen via FormSubmit (gratis, geen account) in je mailbox.
+    // Eenmalig: verstuur zelf een testbericht op de live site en klik op de link in de mail.
+    // Die mail geeft ook een geheime code; die mag hier in plaats van je e-mailadres.
+    formEndpoint: "https://formsubmit.co/ajax/bartekjaworski416@gmail.com"
 };
 
 const PAGES = [
@@ -89,7 +87,7 @@ function renderChrome() {
     // the big emblem behind every page
     document.body.insertAdjacentHTML("afterbegin", `<div class="watermark" aria-hidden="true"><img src="assets/img/logo/emblem-800.webp" alt=""></div>`);
     // CV buttons: <a data-cv> anywhere on a page
-    document.querySelectorAll("[data-cv]").forEach(a => { a.href = SITE.cv; a.setAttribute("download", "CV_Bartosz_Jaworski.docx"); a.insertAdjacentHTML("afterbegin", icon("download", 17)); });
+    document.querySelectorAll("[data-cv]").forEach(a => { a.href = SITE.cv; a.setAttribute("download", "CV_Bartosz_Jaworski.pdf"); a.insertAdjacentHTML("afterbegin", icon("download", 17)); });
     const nav = $("[data-nav]");
     if (nav) nav.innerHTML = `
     <nav class="nav" aria-label="Main"><div class="wrap">
@@ -242,7 +240,7 @@ async function renderSkills() {
 function renderContact() {
     const rows = [
         ["mailFill", "E-mail", `mailto:${SITE.email}`, SITE.email, true],
-        ["linkedinFill", "LinkedIn", SITE.linkedin || "https://www.linkedin.com/", SITE.linkedin ? SITE.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "Bartosz Jaworski"],
+        ["linkedinFill", "LinkedIn", SITE.linkedin || "https://www.linkedin.com/", SITE.name],
         ["githubFill", "GitHub", SITE.github, SITE.github.replace(/^https?:\/\//, "")],
         ["instagramFill", "Instagram", SITE.instagram, "@" + SITE.instagram.replace(/\/$/, "").split("/").pop()]
     ];
@@ -261,28 +259,51 @@ function renderContact() {
     });
 
     const form = $("[data-contact-form]"), status = $("[data-form-status]"), button = $("[data-submit]");
+    const counter = $("[data-counter]"), sent = $("[data-form-sent]");
     const show = (kind, msg) => { status.dataset.kind = kind; status.innerHTML = msg; };
-    const mailLink = `<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`;
-    $("[data-form-hint]").textContent = SITE.formEndpoint ? "I usually reply within one or two days." : "This opens your mail app with the message filled in.";
+    const values = () => ({ name: form.name.value.trim(), email: form.email.value.trim(), message: form.message.value.trim() });
+    // Only used as a backup when sending fails: a link to the mail app with the message filled in.
+    const mailHref = v => `mailto:${SITE.email}?subject=${encodeURIComponent("Portfolio contact from " + v.name)}&body=${encodeURIComponent(`${v.message}\n\n--\n${v.name}\n${v.email}`)}`;
+
+    const count = () => { counter.textContent = `${form.message.value.length} / ${form.message.maxLength}`; };
+    // Spaces only is not a message.
+    const check = () => {
+        const v = values();
+        form.name.setCustomValidity(v.name ? "" : "empty");
+        form.message.setCustomValidity(v.message.length >= 10 ? "" : "short");
+        form.querySelectorAll(".field input, .field textarea").forEach(f => f.setAttribute("aria-invalid", form.classList.contains("validated") && !f.validity.valid));
+        return form.checkValidity();
+    };
+    form.addEventListener("input", () => { count(); check(); if (status.dataset.kind === "bad") show("", ""); });
+    count();
+
     form.addEventListener("submit", async e => {
         e.preventDefault();
+        if (button.disabled) return;
         form.classList.add("validated");
-        if (!form.checkValidity()) { show("bad", "Please check the highlighted fields."); return; }
-        if (form._gotcha.value) return;
-        const name = form.name.value.trim(), email = form.email.value.trim(), message = form.message.value.trim();
-        if (!SITE.formEndpoint) {
-            location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Portfolio contact from " + name)}&body=${encodeURIComponent(`${message}\n\n--\n${name}\n${email}`)}`;
-            show("info", `Your mail app is opening. Nothing happening? Mail me directly at ${mailLink}.`);
-            return;
-        }
-        const label = button.textContent; button.disabled = true; button.textContent = "Sending...";
+        if (!check()) { show("bad", "Please check the highlighted fields."); form.querySelector(".field :invalid")?.focus(); return; }
+        if (form._gotcha.value) return;   // filled in by a spam bot
+        const v = values(), label = button.textContent;
+        button.disabled = true; button.textContent = "Sending..."; show("", "");
+        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
         try {
-            const r = await fetch(SITE.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ name, email, message, _replyto: email }) });
-            if (!r.ok) throw new Error(r.status);
-            form.reset(); form.classList.remove("validated"); show("ok", "Message sent. I will get back to you soon.");
-        } catch (x) { show("bad", `Sending failed. Please try again later or mail me directly at ${mailLink}.`); }
-        finally { button.disabled = false; button.textContent = label; }
+            const r = await fetch(SITE.formEndpoint, {
+                method: "POST", signal: stop.signal,
+                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify({ ...v, _replyto: v.email, _subject: `Portfolio message from ${v.name}`, _template: "table" })
+            });
+            const answer = await r.json().catch(() => ({}));
+            // FormSubmit can answer 200 with success "false", so check both.
+            if (!r.ok || String(answer.success) === "false") throw new Error(answer.message || r.status);
+            $("[data-sent-text]").textContent = `Thanks ${v.name}, your message is in my inbox. I will reply to ${v.email}, usually within one or two days.`;
+            form.reset(); form.classList.remove("validated"); count();
+            form.hidden = true; sent.hidden = false; sent.focus();
+        } catch (x) {
+            console.error("Contact form:", x);
+            show("bad", `Sending did not work. Your message is still here: try again, or <a href="${esc(mailHref(v))}">send it from your mail app</a>.`);
+        } finally { clearTimeout(timer); button.disabled = false; button.textContent = label; }
     });
+    $("[data-send-another]").addEventListener("click", () => { sent.hidden = true; form.hidden = false; form.name.focus(); });
 }
 
 // =====================================================================

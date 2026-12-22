@@ -11,7 +11,7 @@
     <meta name="copyright" content="© 2026 Bartosz Jaworski. All rights reserved.">
     <meta name="tdm-reservation" content="1">
     <meta name="robots" content="noai, noimageai">
-    <link rel="icon" href="favicon.ico?v=8" sizes="any">
+    <link rel="icon" href="assets/img/logo/favicon.ico?v=8" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/img/logo/favicon-32.png?v=8">
     <link rel="icon" type="image/png" sizes="48x48" href="assets/img/logo/favicon-48.png?v=8">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/img/logo/favicon-192.png?v=8">
@@ -19,7 +19,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-    <link href="assets/css/style.css?v=20261219" rel="stylesheet">
+    <link href="assets/css/style.css?v=20261222c" rel="stylesheet">
     <!-- the cursors build each page once per visit -->
     <script>try{if(!sessionStorage.getItem("built:"+(location.pathname.split("/").pop()||"index.html"))&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("building")}catch(e){document.documentElement.classList.add("building")}</script>
 </head>
@@ -39,21 +39,29 @@
                     <div class="cv-row" data-b><a class="btn btn-solid" data-cv>Download my CV</a></div>
                     <div class="avail" data-b><b><i class="status-dot"></i>Open to internships &amp; freelance</b><p>Based in the Netherlands. I usually reply within one or two days.</p></div>
                 </div>
-                <form class="form" data-contact-form data-b novalidate>
+                <div data-b>
+                <form class="form" data-contact-form novalidate>
                     <div class="field"><label for="name">Name</label><input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required><span class="err">Please enter your name.</span></div>
                     <div class="field"><label for="email">E-mail</label><input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required><span class="err">Please enter a valid e-mail address.</span></div>
-                    <div class="field full"><label for="message">Message</label><textarea id="message" name="message" rows="6" minlength="10" maxlength="2000" placeholder="Tell me about your project or question" required></textarea><span class="err">Write a message of at least 10 characters.</span></div>
+                    <div class="field full"><div class="label-row"><label for="message">Message</label><small data-counter></small></div><textarea id="message" name="message" rows="6" minlength="10" maxlength="2000" placeholder="Tell me about your project or question" required></textarea><span class="err">Write a message of at least 10 characters.</span></div>
                     <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-                    <div class="form-foot"><button class="btn btn-solid" type="submit" data-submit>Send message</button><small data-form-hint></small></div>
+                    <div class="form-foot"><button class="btn btn-solid" type="submit" data-submit>Send message</button><small>Goes straight to my inbox, sent through FormSubmit.</small></div>
                     <div class="status" data-form-status role="status" aria-live="polite"></div>
                 </form>
+                <div class="form sent" data-form-sent tabindex="-1" hidden>
+                    <span class="sent-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                    <h2>Message sent</h2>
+                    <p data-sent-text></p>
+                    <button class="btn btn-sm" type="button" data-send-another>Send another message</button>
+                </div>
+                </div>
             </div>
         </div>
     </main>
 
     <footer data-foot></footer>
 
-    <script src="assets/js/build.js?v=20261219"></script>
-    <script src="assets/js/app.js?v=20261219"></script>
+    <script src="assets/js/build.js?v=20261222c"></script>
+    <script src="assets/js/app.js?v=20261222c"></script>
 </body>
 </html>
