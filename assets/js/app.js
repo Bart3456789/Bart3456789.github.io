@@ -273,7 +273,9 @@ function renderContact() {
         if (form._gotcha.value) return;   // filled in by a spam bot
         const v = values(), label = button.textContent;
         button.disabled = true; button.textContent = "Sending..."; show("", "");
-        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+        // FormSubmit can be slow, so wait up to 2 minutes and tell the visitor it is still busy.
+        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 120000);
+        const slow = setTimeout(() => show("info", "Still sending. This can take up to two minutes, please keep this page open."), 6000);
         try {
             const r = await fetch(SITE.formEndpoint, {
                 method: "POST", signal: stop.signal,
@@ -288,8 +290,9 @@ function renderContact() {
             form.hidden = true; sent.hidden = false; sent.focus();
         } catch (x) {
             console.error("Contact form:", x);
-            show("bad", `Sending did not work. Your message is still here: try again, or <a href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">message me on LinkedIn</a>.`);
-        } finally { clearTimeout(timer); button.disabled = false; button.textContent = label; }
+            const problem = x.name === "AbortError" ? "This took too long, so I can't tell if your message arrived." : "Sending did not work.";
+            show("bad", `${problem} Your message is still here: try again, or <a href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">message me on LinkedIn</a>.`);
+        } finally { clearTimeout(timer); clearTimeout(slow); button.disabled = false; button.textContent = label; }
     });
     $("[data-send-another]").addEventListener("click", () => { sent.hidden = true; form.hidden = false; form.name.focus(); });
 }
