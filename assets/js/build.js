@@ -10,8 +10,8 @@
 const KEY = "built:" + (location.pathname.split("/").pop() || "index.html");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const root = document.documentElement;
-const crew = [["Layout", "#b3121f"], ["Type", "#ff3d2e"], ["Style", "#ff7b6b"]];
-const GUIDE = "#ff2bd6";
+const crew = [["Layout", "#9B111E"], ["Type", "#DC143C"], ["Style", "#F2A0A9"]];
+const GUIDE = "#F2A0A9";
 
 let cv, ctx, W, H, dock, label, els = [], total = 0, done = 0, running = false, queue = [];
 const queued = new Set(), guides = [];
@@ -120,12 +120,13 @@ function end(p, j) {
 }
 
 /* ---------- drawing ---------- */
+const onCol = c => c === "#F2A0A9" ? "#141414" : "#F4F1EC";   // dark text on blush
 function pill(x, y, w, h, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 4) : ctx.rect(x, y, w, h); ctx.fill(); }
 function sbox(x, y, w, h, a, col, txt) {
     ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 1.25;
     ctx.strokeRect(Math.round(x) + .5, Math.round(y) + .5, Math.round(w), Math.round(h));
     ctx.fillStyle = "#fff"; for (const [hx, hy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) { ctx.fillRect(hx - 2.5, hy - 2.5, 6, 6); ctx.strokeRect(hx - 2.5, hy - 2.5, 6, 6); }
-    if (txt && w > 50) { ctx.font = "600 10.5px Inter,sans-serif"; const tw = ctx.measureText(txt).width + 12, lx = x + w / 2 - tw / 2, ly = y + h + 7; pill(lx, ly, tw, 16, col); ctx.fillStyle = "#fff"; ctx.fillText(txt, lx + 6, ly + 11.5); }
+    if (txt && w > 50) { ctx.font = "600 10.5px Inter,sans-serif"; const tw = ctx.measureText(txt).width + 12, lx = x + w / 2 - tw / 2, ly = y + h + 7; pill(lx, ly, tw, 16, col); ctx.fillStyle = onCol(col); ctx.fillText(txt, lx + 6, ly + 11.5); }
     ctx.restore();
 }
 function drawGuides(s, a, lab) {
@@ -134,7 +135,7 @@ function drawGuides(s, a, lab) {
     ctx.beginPath(); ctx.moveTo(cx, s.top - ext); ctx.lineTo(cx, s.bottom + ext); ctx.moveTo(s.left - ext, cy); ctx.lineTo(s.right + ext, cy); ctx.stroke();
     const xm = (x, y) => { ctx.beginPath(); ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.stroke(); };
     ctx.lineWidth = 1.4; [[s.cx, s.top - ext], [s.cx, s.bottom + ext], [s.left - ext, s.cy], [s.right + ext, s.cy]].forEach(([x, y]) => xm(x, y));
-    if (lab) { ctx.font = "600 10.5px Inter,sans-serif"; const t = "Centered", tw = ctx.measureText(t).width + 12; pill(s.cx - tw / 2, s.top - ext - 22, tw, 16, GUIDE); ctx.fillStyle = "#fff"; ctx.fillText(t, s.cx - tw / 2 + 6, s.top - ext - 10.5); }
+    if (lab) { ctx.font = "600 10.5px Inter,sans-serif"; const t = "Centered", tw = ctx.measureText(t).width + 12; pill(s.cx - tw / 2, s.top - ext - 22, tw, 16, GUIDE); ctx.fillStyle = onCol(GUIDE); ctx.fillText(t, s.cx - tw / 2 + 6, s.top - ext - 10.5); }
     ctx.restore();
 }
 function drawCursor(p) {
@@ -144,7 +145,7 @@ function drawCursor(p) {
     ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.fillStyle = p.col; ctx.fill();
     ctx.shadowColor = "transparent"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.4; ctx.lineJoin = "round"; ctx.stroke();
     ctx.font = "600 11px Inter,sans-serif"; const tw = ctx.measureText(p.name).width + 14;
-    pill(12, 19, tw, 19, p.col); ctx.fillStyle = "#fff"; ctx.fillText(p.name, 19, 32);
+    pill(12, 19, tw, 19, p.col); ctx.fillStyle = onCol(p.col); ctx.fillText(p.name, 19, 32);
     ctx.restore();
 }
 

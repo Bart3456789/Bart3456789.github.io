@@ -8,7 +8,11 @@ const SITE = {
     github: "https://github.com/Bart3456789",
     instagram: "https://www.instagram.com/bart_buzzz/",
     linkedin: "https://www.linkedin.com/in/bartosz-jaworski-2762a3417/",
-    cv: "docx/Bartosz_CV.pdf",
+    // The two CVs visitors can choose from (image = the small preview in the popup)
+    cv: [
+        { title: "Designed", text: "Full colour with photo. Best on a screen.", file: "docx/Bartosz_CV.pdf", saveAs: "CV_Bartosz_Jaworski.pdf", image: "assets/img/cv/cv-design.webp" },
+        { title: "Eco print", text: "White background, no photo. Uses little ink.", file: "docx/Bartosz_CV_eco.pdf", saveAs: "CV_Bartosz_Jaworski_eco.pdf", image: "assets/img/cv/cv-eco.webp" }
+    ],
     projectsFile: "data/projects.json",
     skillsFile: "data/skills.json",
     // Contactformulier: berichten komen via FormSubmit (gratis, geen account) in je mailbox.
@@ -36,6 +40,7 @@ const ICONS = {
     githubFill: '<path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.58v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3"/>',
     linkedinFill: '<path fill="currentColor" stroke="none" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/>',
     instagramFill: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor" stroke="none"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
     download: '<path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14"/>',
     arrowUpRight: '<path d="M7 17 17 7M9 7h8v8"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -84,14 +89,28 @@ function skillIcon(skill) {
 // =====================================================================
 function renderChrome() {
     // the big emblem behind every page
-    document.body.insertAdjacentHTML("afterbegin", `<div class="watermark" aria-hidden="true"><img src="assets/img/logo/emblem-800.webp" alt=""></div>`);
-    // CV buttons: <a data-cv> anywhere on a page
-    document.querySelectorAll("[data-cv]").forEach(a => { a.href = SITE.cv; a.setAttribute("download", "CV_Bartosz_Jaworski.pdf"); a.insertAdjacentHTML("afterbegin", icon("download", 17)); });
+    document.body.insertAdjacentHTML("afterbegin", `<div class="watermark" aria-hidden="true"><img src="assets/img/logo/emblem-800.webp?v=9" alt=""></div>`);
+    // CV buttons: <a data-cv> anywhere on a page opens a popup to choose a version
+    const cvButtons = document.querySelectorAll("[data-cv]");
+    if (cvButtons.length) {
+        document.body.insertAdjacentHTML("beforeend", `<dialog class="cv-pick" aria-labelledby="cv-pick-title">
+            <div class="cv-pick-head"><div><span class="kicker">Download CV</span><h2 id="cv-pick-title">Choose a version</h2></div><button type="button" class="cv-pick-close" aria-label="Close">${icon("close", 20)}</button></div>
+            <div class="cv-pick-list">${SITE.cv.map(c => `<a class="cv-opt" href="${esc(c.file)}" download="${esc(c.saveAs)}"><img src="${esc(c.image)}" alt="" width="480" height="679" loading="lazy"><span class="cv-opt-text"><b>${esc(c.title)}</b><span>${esc(c.text)}</span><em>${icon("download", 16)}Download PDF</em></span></a>`).join("")}</div>
+        </dialog>`);
+        const pick = $(".cv-pick");
+        cvButtons.forEach(a => {
+            a.href = SITE.cv[0].file;
+            a.insertAdjacentHTML("afterbegin", icon("download", 17));
+            a.setAttribute("aria-haspopup", "dialog");
+            a.addEventListener("click", e => { if (!pick.showModal) return; e.preventDefault(); pick.showModal(); });
+        });
+        pick.addEventListener("click", e => { if (e.target === pick || e.target.closest(".cv-pick-close, .cv-opt")) pick.close(); });
+    }
     const nav = $("[data-nav]");
     if (nav) nav.innerHTML = `
     <nav class="nav" aria-label="Main"><div class="wrap">
         <a class="brand" href="index.html" aria-label="${esc(SITE.name)}, home">
-            <img src="assets/img/logo/emblem-160.webp" alt="" width="38" height="38" data-place>
+            <img src="assets/img/logo/emblem-160.webp?v=9" alt="" width="38" height="38" data-place>
             <span data-b>${esc(SITE.name).replace(/(\S+)$/, "<em>$1</em>")}<small>${esc(SITE.role).replace(/^(\S+)/, "<em>$1</em>")}</small></span>
         </a>
         <ul class="links" data-b>${PAGES.map(([href, name]) => `<li><a href="${href}"${href.replace(".html", "") === page || (page === "project" && href === "projects.html") ? ' aria-current="page"' : ""}>${name}</a></li>`).join("")}</ul>
