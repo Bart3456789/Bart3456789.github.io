@@ -1,5 +1,5 @@
 {
-    "_uitleg": "Elk project is een blok tussen { }. Verplicht: id (uniek, kleine letters, geen spaties), title, image en tools. tools = de technieken/talen; dat is ook de categorie waarop je filtert. Een nieuwe taal (bv. \"Python\") krijgt vanzelf een filterknop en een skill-kaart. difficulty = \"easy\", \"medium\", \"hard\" of \"extreme\" (de projectenpagina sorteert van extreme naar easy). Optioneel: tagline, challenge (één zin over het probleem dat je oploste), description (lijst met alinea's), features, learned, featured (true = op de homepage), links {\"live\": \"...\", \"code\": \"...\"} (vul in, dan verschijnen er knoppen; zet code op \"school\" als school de code privé heeft gezet, dan staat er een melding in plaats van een link) en gallery (lijst met extra afbeeldingen). Afbeeldingen zet je in assets/img/projects/.",
+    "_uitleg": "Elk project is een blok tussen { }. Verplicht: id (uniek, kleine letters, geen spaties), title, image en tools. tools = de technieken/talen; dat is ook de categorie waarop je filtert. Een nieuwe taal (bv. \"Python\") krijgt vanzelf een filterknop en een skill-kaart. difficulty = \"easy\", \"medium\", \"hard\" of \"extreme\" (de projectenpagina sorteert van extreme naar easy). Optioneel: tagline, challenge (één zin over het probleem dat je oploste), description (lijst met alinea's), features, learned, featured (true = op de homepage), links {\"live\": \"...\", \"video\": \"...\", \"code\": \"...\"} (vul in, dan verschijnen er knoppen; video = de link naar je YouTube-video, bv. \"https://youtu.be/...\", dan komt er een afspeelknop op de projectpagina, leeg = \"Video coming soon\"; zet code op \"school\" als school de code privé heeft gezet, dan staat er een melding in plaats van een link) en gallery (lijst met extra afbeeldingen). Afbeeldingen zet je in assets/img/projects/.",
     "projects": [
         {
             "id": "quiz",
@@ -21,7 +21,7 @@
             ],
             "learned": "How to use JavaScript events, the DOM and a simple game state to build a complete user flow: from question to answer to score.",
             "featured": true,
-            "links": { "live": "", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/1.%20Quizz%20(%20group%20project%20)" }
+            "links": { "live": "", "video": "https://www.youtube.com/watch?v=i07By1mLPt0", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/1.%20Quizz%20(%20group%20project%20)" }
         },
         {
             "id": "slotmachine",
@@ -43,7 +43,7 @@
             ],
             "learned": "Working with randomness, timing and game states, and splitting my code into small reusable functions.",
             "featured": true,
-            "links": { "live": "", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/2.%20Golden%20grin%20(%20solo%20project%20)" }
+            "links": { "live": "", "video": "https://www.youtube.com/watch?v=lb89wuOaLkw", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/2.%20Golden%20grin%20(%20solo%20project%20)" }
         },
         {
             "id": "mon-in",
@@ -65,7 +65,7 @@
             ],
             "learned": "The step from static pages to a dynamic website: handling forms, managing users and saving and loading data from a database.",
             "featured": true,
-            "links": { "live": "", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/3.%20Mon-in%20(%20group%20project%20)" }
+            "links": { "live": "", "video": "https://www.youtube.com/watch?v=OM6Zuo8tUSM", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/3.%20Mon-in%20(%20group%20project%20)" }
         },
         {
             "id": "collectables",
@@ -87,7 +87,7 @@
             ],
             "learned": "Loading, structuring and presenting data, and thinking about what a user sees when there is no data yet.",
             "featured": false,
-            "links": { "live": "", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/4.%20Collectables%20(%20group%20project%20)" }
+            "links": { "live": "", "video": "https://www.youtube.com/watch?v=0os-4SmmbUE", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/4.%20Collectables%20(%20group%20project%20)" }
         },
         {
             "id": "unity-platformer",
@@ -108,7 +108,7 @@
             ],
             "learned": "How Unity works with GameObjects, components and C# scripts, and how to test an idea quickly with a prototype.",
             "featured": false,
-            "links": { "live": "", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/basic%20platformer%20(%20solo%20project%20.%20extra%20subject%20)" }
+            "links": { "live": "", "video": "x", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/basic%20platformer%20(%20solo%20project%20.%20extra%20subject%20)" }
         },
         {
             "id": "budget-buddy",
@@ -130,7 +130,31 @@
             ],
             "learned": "How a Symfony project is structured, and how to link it to a database so data is saved per user.",
             "featured": false,
-            "links": { "live": "", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/5.%20buggetbuddy%20(%20group%20project%20)" }
+            "links": { "live": "", "video": "https://www.youtube.com/watch?v=gKkqkBlIFks", "code": "https://github.com/Bart3456789/locked-school-projects/tree/main/5.%20buggetbuddy%20(%20group%20project%20)" }
+        },
+        {
+            "id": "paintshed",
+            "title": "PaintShed",
+            "tagline": "Color palette generator for the browser",
+            "image": "assets/img/projects/project7.webp",
+            "tools": ["HTML", "CSS", "JavaScript"],
+            "difficulty": "easy",
+            "challenge": "I often had trouble choosing a color palette for my own projects, so I built a simple tool that helps me find one.",
+            "description": [
+                "PaintShed is a color palette generator that runs in the browser. One click on Generate gives you five new colors, each with its HEX code.",
+                "You can go fully random or choose a harmony, so the colors match each other. If you like a color, you lock it and generate again: only the other colors change. You can also pick a color yourself."
+            ],
+            "features": [
+                "Five new colors with one click",
+                "Four harmonies: analogous, complementary, triadic and monochromatic",
+                "Lock the colors you want to keep",
+                "Pick your own color for each spot",
+                "Click a HEX code to copy it",
+                "Works on desktop and mobile"
+            ],
+            "learned": "How functions work precisely, how HEX color codes work and how to change the HTML from JavaScript.",
+            "featured": false,
+            "links": { "live": "", "video": "https://www.youtube.com/watch?v=MR5apB56fPw", "code": "https://github.com/Bart3456789/PaintShed" }
         }
     ]
 }

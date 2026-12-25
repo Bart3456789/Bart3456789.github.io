@@ -40,6 +40,7 @@ const ICONS = {
     githubFill: '<path fill="currentColor" stroke="none" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.58v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3"/>',
     linkedinFill: '<path fill="currentColor" stroke="none" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/>',
     instagramFill: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor" stroke="none"/>',
+    play: '<path fill="currentColor" stroke="none" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     download: '<path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14"/>',
     arrowUpRight: '<path d="M7 17 17 7M9 7h8v8"/>',
@@ -67,6 +68,13 @@ const getProjects = async () => (await load(SITE.projectsFile)).projects || [];
 const getSkills = async () => (await load(SITE.skillsFile)).skills || [];
 const byLevel = (a, b) => LEVELS.indexOf(a.difficulty) - LEVELS.indexOf(b.difficulty);
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
+
+// YouTube-link -> video-id. Werkt met youtu.be/..., watch?v=..., shorts/..., embed/... en live/...
+function youtubeId(url) {
+    const m = String(url || "").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:[^#]*&)?v=))([\w-]{11})(?![\w-])/);
+    if (url && !m) console.warn("projects.json: this is not a YouTube video link:", url);
+    return m ? m[1] : "";
+}
 
 // Alle talen: eerst in de volgorde van skills.json, daarna nieuwe uit projects.json.
 function allTools(projects, skills) {
@@ -184,6 +192,8 @@ async function renderProject() {
         document.title = `${p.title} - ${SITE.name}`;
         const prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
         const code = p.links?.code, live = p.links?.live;
+        const videoId = youtubeId(p.links?.video), video = videoId && `https://www.youtube.com/watch?v=${videoId}`;
+        const demo = [live && `<a href="${esc(live)}" target="_blank" rel="noopener">Open ${icon("external", 13)}</a>`, video && `<a href="${video}" target="_blank" rel="noopener">Watch video ${icon("external", 13)}</a>`].filter(Boolean).join("") || "Video coming soon";
         const pad = n => String(n).padStart(2, "0");
         const source = code === "school" ? "Private, school project" : code ? "Public on GitHub" : "Not public yet";
         const sections = [["Overview", (p.description || []).map(d => `<p data-b>${esc(d)}</p>`).join("")]];
@@ -202,11 +212,11 @@ async function renderProject() {
                     <div data-b><dt>Difficulty</dt><dd><span class="badge" data-level="${esc(p.difficulty)}">${esc(cap(p.difficulty))}</span></dd></div>
                     <div data-b><dt>Built with</dt><dd>${esc((p.tools || []).join(" / "))}</dd></div>
                     <div data-b><dt>Source code</dt><dd>${source}</dd></div>
-                    <div data-b><dt>Live demo</dt><dd>${live ? `<a href="${esc(live)}" target="_blank" rel="noopener">Open ${icon("external", 13)}</a>` : "Not online"}</dd></div>
+                    <div data-b><dt>Demo</dt><dd class="demo">${demo}</dd></div>
                 </dl>
             </section>
             <figure class="shot" data-place>
-                <div class="shot-in"><img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" width="1400" height="720"></div>
+                <div class="shot-in"><img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" width="1400" height="720">${video ? `<button type="button" class="play" data-video="${videoId}" aria-label="Play the video of ${esc(p.title)}"><i>${icon("play", 26)}</i><span>Watch the video</span></button>` : ""}</div>
             </figure>
             <section class="case-body">
                 <div class="case-main">
@@ -221,9 +231,10 @@ async function renderProject() {
                     ${side("What I learned", p.learned)}
                     <div class="case-links" data-b>
                         ${live ? `<a class="btn btn-sm btn-solid" href="${esc(live)}" target="_blank" rel="noopener">Live demo ${icon("external", 14)}</a>` : ""}
+                        ${video ? `<a class="btn btn-sm${live ? "" : " btn-solid"}" href="${video}" target="_blank" rel="noopener">${icon("play", 14)} Watch on YouTube</a>` : ""}
                         ${code && code !== "school" ? `<a class="btn btn-sm" href="${esc(code)}" target="_blank" rel="noopener">${icon("github", 14)} View code</a>` : ""}
                         ${code === "school" ? `<p class="locked">${icon("lock", 15)} The code belongs to my school and is private.</p>` : ""}
-                        ${!live && !code ? `<p class="locked">No public links yet.</p>` : ""}
+                        ${!live && !video && !code ? `<p class="locked">No public links yet.</p>` : ""}
                     </div>
                 </aside>
             </section>
@@ -232,6 +243,20 @@ async function renderProject() {
         </div>`;
     };
     draw();
+    // afspeelknop: pas na de klik wordt de YouTube-speler geladen
+    box.addEventListener("click", e => {
+        const b = e.target.closest("[data-video]");
+        if (!b) return;
+        const player = document.createElement("iframe");
+        player.src = `https://www.youtube-nocookie.com/embed/${b.dataset.video}?autoplay=1&rel=0`;
+        player.title = b.getAttribute("aria-label").replace("Play the video", "Video");
+        player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        player.allowFullscreen = true;
+        player.referrerPolicy = "strict-origin-when-cross-origin";
+        b.closest(".shot").classList.add("playing");
+        b.parentElement.replaceChildren(player);
+        player.focus();
+    });
     addEventListener("hashchange", () => {
         document.body.classList.add("leaving");
         setTimeout(() => {
